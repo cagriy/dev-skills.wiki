@@ -1,0 +1,78 @@
+# Getting Started
+
+## Install
+
+dev-skills is a Claude Code plugin, installed via the plugin system. Inside Claude Code:
+
+```
+/plugin marketplace add cagriy/ai-tools
+/plugin install dev-skills@ai-tools
+```
+
+The first command adds the [`ai-tools` marketplace](https://github.com/cagriy/ai-tools); the second installs the `dev-skills` plugin from it. The plugin's manifest name is `dev`, so its slash commands are namespaced `/dev:` (e.g. `/dev:feature-design`).
+
+Alternatively, run `/plugin` interactively and pick `dev-skills` from the list.
+
+To update later, re-run `/plugin install dev-skills@ai-tools`. To remove, use `/plugin uninstall dev-skills`.
+
+> **Note:** `/dev:feature-implement` runs on Opus (`model: opus`, `effort: xhigh` in its frontmatter), so you need a plan with Opus access for that skill. The other feature skills inherit your current session model.
+
+## Build your first feature
+
+Pick your entry point by how well-formed the requirement is:
+
+- **`/dev:feature-storm`** — the idea is still vague or high-level and needs shaping at the product layer first (goals, scope, users, success criteria, rough technical direction).
+- **`/dev:feature-design`** — you know what you want; the work just needs a proper technical design before code lands.
+
+You don't have to remember this: describe the feature in a normal prompt and the plugin's dispatcher (`feature-dispatch`, model-invoked) spots non-trivial feature work and offers to route you to the right entry point before any code is written.
+
+A typical session:
+
+```text
+# 0. (or just describe the feature — feature-dispatch offers to route you)
+
+# 1. Brainstorm (optional)
+/dev:feature-storm Add reminders to the todo app
+
+# 2. Lock the design
+/dev:feature-design
+
+# 3. Stage it as a TDD plan
+/dev:feature-plan
+
+# 4. Build it, one stage at a time
+/dev:feature-implement
+
+# 5. Score the result (also offered automatically at the end of step 4)
+/dev:evals-code-run
+/dev:evals-e2e-run
+```
+
+Each skill offers to chain into the next when it finishes, so after step 1 you can mostly just say yes. Each step can also be run standalone with an explicit version, e.g. `/dev:feature-design v3`.
+
+## Where the artefacts go
+
+The skills write into the **target project's** working directory:
+
+```
+features/
+  feature-v<N>-<description>/
+    feature-storm-v<N>-<description>.md       ← optional
+    feature-design-v<N>-<description>.md
+    feature-plan-v<N>-<description>.md
+    feature-v<N>-tracker.html                 ← live progress page
+```
+
+Open `feature-v<N>-tracker.html` in a browser for a live view of the feature: a summary panel per stage and a 4-step progress bar that each skill updates as it completes.
+
+Bug reports (see [Bug Workflow](Bug-Workflow)) live under `bugs/` in the target repo. The per-skill lessons logs and eval logs live under `~/.claude/` (see [Evals and Lessons](Evals-and-Lessons)); that location is fixed even if you run Claude Code with a different profile via `CLAUDE_CONFIG_DIR`.
+
+## Let the skills improve themselves
+
+The feature skills and `/dev:bug-fix` append one improvement observation (or "none this run") to a per-skill log each time they run. Occasionally — around every 15–20 features — run:
+
+```
+/dev:lessons-learn <skill-name>
+```
+
+It consolidates the log for that skill, presents the filtered, high-signal improvements for your approval, applies the ones you pick to the skill itself, and archives the log. See [Evals and Lessons](Evals-and-Lessons) for the full loop.
