@@ -15,21 +15,21 @@ Alternatively, run `/plugin` interactively and pick `dev-skills` from the list.
 
 To update later, re-run `/plugin install dev-skills@ai-tools`. To remove, use `/plugin uninstall dev-skills`.
 
-All skills run on your current session model and effort — nothing is pinned to a specific model.
+All skills run on your current session model and effort; nothing is pinned to a specific model.
 
 ## Build your first feature
 
 Pick your entry point by how well-formed the requirement is:
 
-- **`/dev:feature-storm`** — the idea is still vague or high-level and needs shaping at the product layer first (goals, scope, users, success criteria, rough technical direction).
-- **`/dev:feature-design`** — you know what you want; the work just needs a proper technical design before code lands.
+- **`/dev:feature-storm`**: the idea is still vague or high-level and needs shaping at the product layer first (goals, scope, users, success criteria, rough technical direction).
+- **`/dev:feature-design`**: you know what you want; the work just needs a proper technical design before code lands.
 
 You don't have to remember this: describe the feature in a normal prompt and the plugin's dispatcher (`feature-dispatch`, model-invoked) spots non-trivial feature work and offers to route you to the right entry point before any code is written.
 
 A typical session:
 
 ```text
-# 0. (or just describe the feature — feature-dispatch offers to route you)
+# 0. (or just describe the feature, and feature-dispatch offers to route you)
 
 # 1. Brainstorm (optional)
 /dev:feature-storm Add reminders to the todo app
@@ -69,7 +69,7 @@ Bug reports (see [Bug Workflow](Bug-Workflow)) live under `bugs/` in the target 
 
 ## Let the skills improve themselves
 
-The feature skills and `/dev:bug-fix` append one improvement observation (or "none this run") to a per-skill log each time they run. Occasionally — around every 15–20 features — run:
+The feature skills and `/dev:bug-fix` append one improvement observation (or "none this run") to a per-skill log each time they run. Occasionally, around every 15–20 features, run:
 
 ```
 /dev:lessons-learn <skill-name>

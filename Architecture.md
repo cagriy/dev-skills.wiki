@@ -1,6 +1,6 @@
 # Architecture
 
-**[Interactive architecture diagram](https://cagriy.github.io/dev-skills/diagram/)** — every skill, step, gate, loop-back, and hook in one navigable page. Regenerated with `/dev:diagram-update` after skills change.
+**[Interactive architecture diagram](https://cagriy.github.io/dev-skills/diagram/)**: every skill, step, gate, loop-back, and hook in one navigable page. Regenerated with `/dev:diagram-update` after skills change.
 
 ## The skill chain
 
@@ -30,7 +30,7 @@ Each feature-* skill starts by delegating to `feature-resolve` (folder, version,
 
 Three pieces of logic are deliberately extracted into internal skills so the callers can't drift:
 
-- **Pathing and versioning** live in `feature-resolve` alone. The feature skills never scan `features/`, never increment versions, and never build stage file paths themselves — they use the resolver's returned paths verbatim.
+- **Pathing and versioning** live in `feature-resolve` alone. The feature skills never scan `features/`, never increment versions, and never build stage file paths themselves; they use the resolver's returned paths verbatim.
 - **The reflection protocol** lives in `lessons-capture` alone. It appends to the per-skill log and never edits any `SKILL.md`.
 - **Bug-tracker rendering** lives in `bug-tracker-render` alone. It re-derives everything from the filesystem on every call and holds no state.
 
@@ -53,18 +53,18 @@ The tracker is a single self-contained HTML page seeded from the plugin's templa
 
 The plugin registers one hook script, `hooks/remote-check.sh`, on **SessionStart** and **UserPromptSubmit**. It fetches (throttled to once per 2 hours on prompts) and, if your branch is behind its upstream, prints a terminal warning and has Claude offer a `git pull --ff-only` on its next reply. It never pulls, never prompts, and never blocks; it's a no-op outside a git repo, without an upstream, or offline.
 
-This is the only executable code in the plugin — everything else is markdown skill definitions and HTML templates.
+This is the only executable code in the plugin; everything else is markdown skill definitions and HTML templates.
 
 ## Repository layout
 
 ```
 .claude-plugin/plugin.json       plugin manifest
 .claude-plugin/marketplace.json  marketplace catalog (lets users add this repo via /plugin marketplace add)
-skills/<slug>/SKILL.md           the product — one directory per skill
+skills/<slug>/SKILL.md           the product, one directory per skill
 templates/feature-tracker.html   HTML template the feature skills and bug-tracker-render substitute into
 templates/workflow-diagram.html  HTML template /dev:diagram-update renders the architecture diagram from
 diagram/index.html               the generated interactive architecture diagram
 hooks/hooks.json                 hook registration (SessionStart + UserPromptSubmit)
-hooks/remote-check.sh            the remote-readiness warning script — the only executable code here
+hooks/remote-check.sh            the remote-readiness warning script, the only executable code here
 tests/                           static cross-file consistency checks + optional LLM judge tests
 ```

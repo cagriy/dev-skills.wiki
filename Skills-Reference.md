@@ -37,8 +37,8 @@ Executes the plan stage-by-stage on the **current branch**. Never creates branch
 - **Use when:** the plan is approved and you want to actually build the feature.
 - **Outputs:** code, tests, and one commit per stage on the current branch; updates to the tracker's *Implementation* section.
 - **Tooling autodetect:** picks up `TEST` / `LINT` / `FORMAT_CHECK` / `TYPE_CHECK` / `BUILD` commands from project manifests + CI config; reuses those slot names throughout.
-- **Baseline gate:** establishes a test/lint baseline before building; if the test suite is already red it halts and asks whether to investigate, file a bug via `/dev:bug-submit`, or stop — it never builds on a red suite.
-- **Execution strategy:** asks up front whether to run every stage directly, one subagent per stage, or one subagent per three-stage chunk — always sequential, always one commit per stage.
+- **Baseline gate:** establishes a test/lint baseline before building; if the test suite is already red it halts and asks whether to investigate, file a bug via `/dev:bug-submit`, or stop; it never builds on a red suite.
+- **Execution strategy:** asks up front whether to run every stage directly, one subagent per stage, or one subagent per three-stage chunk; always sequential, always one commit per stage.
 - **Closes by offering the eval suite:** on consent, runs `evals-code-run` and `evals-e2e-run` in two parallel read-only subagents and relays their scores.
 - **Step 0 confirmation is non-negotiable** because this skill writes code and creates commits.
 
@@ -46,14 +46,14 @@ Executes the plan stage-by-stage on the **current branch**. Never creates branch
 
 Covered in depth on the [Bug Workflow](Bug-Workflow) page.
 
-### `/dev:bug-submit` *(standalone — not part of the feature chain)*
+### `/dev:bug-submit` *(standalone, not part of the feature chain)*
 
 Files a bug report as a local folder under `bugs/` in the current repo, with a triage section grounded in a quick read of the relevant code paths.
 
 - **Accepts:** a bug description in `$ARGUMENTS` (or asked for if missing) and image attachments (paths in args, or screenshots already pasted into the conversation).
 - **Outputs:** a `bugs/bug-N-<description>/` folder containing the report and any attached images, plus a regenerated `bugs/bugs-tracker.html`. Nothing is sent to GitHub or pushed.
 
-### `/dev:bug-fix [bug number]` *(standalone — not part of the feature chain)*
+### `/dev:bug-fix [bug number]` *(standalone, not part of the feature chain)*
 
 Diagnoses, fixes (test-first), and closes one open bug tracked under `bugs/`.
 
@@ -66,7 +66,7 @@ Covered in depth on the [Evals and Lessons](Evals-and-Lessons) page.
 
 ### `/dev:evals-code-run [base-ref]` *(standalone, read-only)*
 
-Scores everything committed on the current branch but **not yet pushed** across four dimensions — **duplication** (against the rest of the repo, not just the diff), **bloat**, **inefficiency**, and **security** — via four parallel read-only subagents.
+Scores everything committed on the current branch but **not yet pushed** across four dimensions (**duplication**, checked against the rest of the repo rather than just the diff; **bloat**; **inefficiency**; and **security**) via four parallel read-only subagents.
 
 - **Accepts:** an optional base ref in `$ARGUMENTS` for when the branch has no upstream; otherwise diffs `@{u}...HEAD`.
 - **Scoring:** each dimension is the percentage of added lines affected (0–100, **higher is worse**), plus a ≤100-word recommendation for improving `feature-implement` when issues are found.
@@ -74,7 +74,7 @@ Scores everything committed on the current branch but **not yet pushed** across 
 
 ### `/dev:evals-e2e-run [base-ref]` *(standalone, read-only)*
 
-Scores a **chain-implemented feature end-to-end**: artefact quality (storm / design / plan, rubric-based) and stage-to-stage consistency (storm→design, design→plan, and implementation vs each artefact) — up to eight evals run as parallel subagents, each included only when its inputs exist.
+Scores a **chain-implemented feature end-to-end**: artefact quality (storm / design / plan, rubric-based) and stage-to-stage consistency (storm→design, design→plan, and implementation vs each artefact). Up to eight evals run as parallel subagents, each included only when its inputs exist.
 
 - **Accepts:** an optional base ref in `$ARGUMENTS`; otherwise resolves the feature from the unpushed commit range.
 - **Scoring:** every score is 0–100, **higher is better** (opposite polarity to `evals-code-run`); scores below 80 carry a ≤100-word recommendation targeting the responsible feature skill.
@@ -88,7 +88,7 @@ Consolidates the lessons log accumulated by a given skill, presents filtered imp
 
 - **Use when:** the log for a skill has built up (typically after 15–20 runs) and you want to apply the high-signal improvements.
 - **Filters out:** language- or framework-specific suggestions, since the skills are deliberately language-agnostic.
-- **Never auto-commits** — leaves the edits for you to review and commit.
+- **Never auto-commits**; leaves the edits for you to review and commit.
 
 ### `/dev:diagram-update` *(runs only inside the dev-skills repo)*
 
@@ -107,9 +107,9 @@ Releases the current project: detects the language (Python, Swift, or generic ma
 
 ## Internal skills (not user-invocable)
 
-You don't call these directly — the user-facing skills (or the model) delegate to them.
+You don't call these directly; the user-facing skills (or the model) delegate to them.
 
-- **`feature-dispatch`** — model-only prompt router. Fires when your message looks like non-trivial feature work (roughly ≥75 lines of code) and asks once whether to route into `/dev:feature-storm` (vague / high-level) or `/dev:feature-design` (clear but undesigned), or continue without dispatch. Stays silent for small changes, bug reports, or when you already picked an entry skill.
-- **`feature-resolve`** — single source of pathing. Computes the right `features/feature-v<N>-<desc>/` folder, creates it on first use, seeds the tracker from the plugin template, and returns the resolved paths back to the calling skill.
-- **`bug-tracker-render`** — single source of bug-tracker rendering. Called by `bug-submit` and `bug-fix` whenever the set of bugs on disk changes; regenerates `bugs/bugs-tracker.html` wholesale from the shared template plus the current `bugs/` / `bugs/archive/` state.
-- **`lessons-capture`** — single source of the reflection protocol. Called as the final step of the four feature skills and `bug-fix`; appends one improvement entry (or "none this run") to `~/.claude/dev-skills/lessons/<slug>.md`.
+- **`feature-dispatch`**: model-only prompt router. Fires when your message looks like non-trivial feature work (roughly ≥75 lines of code) and asks once whether to route into `/dev:feature-storm` (vague / high-level) or `/dev:feature-design` (clear but undesigned), or continue without dispatch. Stays silent for small changes, bug reports, or when you already picked an entry skill.
+- **`feature-resolve`**: single source of pathing. Computes the right `features/feature-v<N>-<desc>/` folder, creates it on first use, seeds the tracker from the plugin template, and returns the resolved paths back to the calling skill.
+- **`bug-tracker-render`**: single source of bug-tracker rendering. Called by `bug-submit` and `bug-fix` whenever the set of bugs on disk changes; regenerates `bugs/bugs-tracker.html` wholesale from the shared template plus the current `bugs/` / `bugs/archive/` state.
+- **`lessons-capture`**: single source of the reflection protocol. Called as the final step of the four feature skills and `bug-fix`; appends one improvement entry (or "none this run") to `~/.claude/dev-skills/lessons/<slug>.md`.
