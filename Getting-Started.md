@@ -15,7 +15,7 @@ Alternatively, run `/plugin` interactively and pick `dev-skills` from the list.
 
 To update later, re-run `/plugin install dev-skills@ai-tools`. To remove, use `/plugin uninstall dev-skills`.
 
-> **Note:** `/dev:feature-implement` runs on Opus (`model: opus`, `effort: xhigh` in its frontmatter), so you need a plan with Opus access for that skill. The other feature skills inherit your current session model.
+All skills run on your current session model and effort — nothing is pinned to a specific model.
 
 ## Build your first feature
 

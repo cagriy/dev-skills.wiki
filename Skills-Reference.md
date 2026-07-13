@@ -41,7 +41,6 @@ Executes the plan stage-by-stage on the **current branch**. Never creates branch
 - **Execution strategy:** asks up front whether to run every stage directly, one subagent per stage, or one subagent per three-stage chunk — always sequential, always one commit per stage.
 - **Closes by offering the eval suite:** on consent, runs `evals-code-run` and `evals-e2e-run` in two parallel read-only subagents and relays their scores.
 - **Step 0 confirmation is non-negotiable** because this skill writes code and creates commits.
-- **Runs on Opus** (`model: opus`, `effort: xhigh` in its frontmatter) — you need a plan with Opus access for this skill; the other feature skills inherit your session model.
 
 ## The bug workflow
 
