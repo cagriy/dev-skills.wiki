@@ -32,7 +32,7 @@ Each feature-* skill starts by delegating to `feature-resolve` (folder, version,
 
 Three pieces of logic are deliberately extracted into internal skills so the callers can't drift:
 
-- **Pathing and versioning** live in `feature-resolve` alone. The feature skills never scan `features/`, never increment versions, and never build stage file paths themselves; they use the resolver's returned paths verbatim.
+- **Pathing and versioning** live in `feature-resolve` alone. The feature skills never scan `features/`, never increment versions, and never build stage file paths themselves; they use the resolver's returned paths verbatim. The two read-only skills that merely *observe* the feature folders — `feature-list` and `evals-e2e-run` — are the deliberate exception: they glob `features/` by hand, because the resolver creates folders and seeds trackers as a side effect, and observing must not mutate.
 - **The reflection protocol** lives in `lessons-capture` alone. It appends to the per-skill log and never edits any `SKILL.md`.
 - **Bug-tracker rendering** lives in `bug-tracker-render` alone. It re-derives everything from the filesystem on every call and holds no state.
 
@@ -50,6 +50,8 @@ features/
 ```
 
 The tracker is a single self-contained HTML page seeded from the plugin's template when the folder is created. Each skill substitutes its own tokens and flips its own step in the 4-step progress bar (`storm` → `design` → `plan` → `implement`); no skill ever touches another skill's section. The same template doubles as the bug tracker's Issues view.
+
+That progress bar is machine-readable as well as visual: the `data-stage` / `data-state` attributes and each panel's `Updated …` timestamp chip are what `/dev:feature-list` reads to report every feature's status and last activity, so renaming either changes a cross-skill contract, not just the page.
 
 ## Hooks
 

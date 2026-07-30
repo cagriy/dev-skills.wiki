@@ -42,6 +42,18 @@ Executes the plan stage-by-stage on the **current branch**. Never creates branch
 - **Closes by offering the eval suite:** on consent, runs `evals-code-run` and `evals-e2e-run` in two parallel read-only subagents and relays their scores.
 - **Step 0 confirmation is non-negotiable** because this skill writes code and creates commits.
 
+## Reporting
+
+### `/dev:feature-list [all]` *(standalone, read-only)*
+
+Lists the features tracked under `features/` in the current repo and how far each one travelled through the chain, as a single table in **reverse date order** (newest activity first).
+
+- **Accepts:** one optional argument whose **only legal value is `all`**. With no argument it lists the *open* features — those whose implementation is not complete. With `all` it lists every feature, finished ones included. Anything else stops the skill with a one-line usage error rather than guessing.
+- **Columns:** feature (`v<N> — <description>`), one per chain stage (storm / design / plan / implement), last activity, and the next slash command to run — including `(resume at Stage <M+1>)` for a part-implemented feature.
+- **Where the status comes from:** each feature's tracker (`data-stage` / `data-state`), corroborated by the stage `.md` files on disk; a disagreement between the two is shown rather than hidden. Since `/dev:feature-implement` writes no stage file, an implementation *in progress* is detected from its `(plan v<N>): Stage <M>` commits on the current branch.
+- **Where the dates come from:** the tracker panels' `Updated <YYYY-MM-DD HH:MM UTC>` chips, falling back to the last commit touching the folder, then file modification time.
+- **Writes nothing.** No folders, no trackers, no commits — it deliberately does not go through `feature-resolve`, which would create folders and seed trackers as a side effect. For the same reason it has no confirmation gate: there is nothing to confirm.
+
 ## The bug workflow
 
 Covered in depth on the [Bug Workflow](Bug-Workflow) page.

@@ -50,6 +50,15 @@ A typical session:
 
 Each skill offers to chain into the next when it finishes, so after step 1 you can mostly just say yes. Each step can also be run standalone with an explicit version, e.g. `/dev:feature-design v3`.
 
+## See what's in flight
+
+```
+/dev:feature-list        # open features only (implementation not complete)
+/dev:feature-list all    # every feature, finished ones included
+```
+
+Prints one table in reverse date order: a column per chain stage, when the feature was last touched, and the next command to run for it — including where to resume a part-implemented feature. It reads the trackers and the stage files, and writes nothing.
+
 ## Where the artefacts go
 
 The skills write into the **target project's** working directory:
