@@ -12,6 +12,8 @@
          ▼ (vague / high-level) ▼ (clear-but-undesigned)
 /dev:feature-storm  →  /dev:feature-design  →  /dev:feature-plan  →  /dev:feature-implement
          │                      │                      │                        │
+         │                      ├─ feature-mockup      │                        │
+         │                      │  (Step 5, only when there's a UI decision left)
          │                      │                      │                        ├──→ offers /dev:evals-code-run
          ├──────────────────────┴──────────────────────┴────────────────────────┤    + /dev:evals-e2e-run
          │     each one resolves its feature folder & writes                    │
@@ -24,9 +26,9 @@
                        /dev:lessons-learn <slug> (periodic)
 ```
 
-Each feature-* skill starts by delegating to `feature-resolve` (folder, version, stage file, tracker) and ends by delegating to `lessons-capture` (one improvement observation per run). The bug workflow (`bug-submit`, `bug-fix`) sits outside the chain and delegates its tracker rendering to `bug-tracker-render`.
+Each feature-* skill starts by delegating to `feature-resolve` (folder, version, stage file, tracker) and ends by delegating to `lessons-capture` (one improvement observation per run). `feature-design` has one more delegation in the middle: `feature-mockup`, fired between its clarification loop and writing the design whenever the feature has a user-visible surface whose look isn't already settled. The bug workflow (`bug-submit`, `bug-fix`) sits outside the chain and delegates its tracker rendering to `bug-tracker-render`.
 
-"Delegating" here means *loading*, not handing off to a separate agent. The internal helpers run **inline, inside the calling skill's own turn**: the `Skill` tool injects their instructions into the caller's context, so the same model carries on with the caller's remaining steps once the helper's output block is out. Nothing waits on the other side and nothing returns. The only genuine delegation in the plugin is where a skill launches a subagent with the `Agent` tool, namely `feature-plan`'s planning core, `feature-implement`'s stage units, and the eval subagents. This distinction matters in practice: a helper that ends its instructions with a bare "stop" reads to the model as *end the turn*, which strands the run mid-chain, so each helper's success path explicitly says to continue into the caller's next step.
+"Delegating" here means *loading*, not handing off to a separate agent. The internal helpers run **inline, inside the calling skill's own turn**: the `Skill` tool injects their instructions into the caller's context, so the same model carries on with the caller's remaining steps once the helper's output block is out. Nothing waits on the other side and nothing returns. That applies to `feature-resolve`, `feature-mockup`, `lessons-capture` and `bug-tracker-render` alike. The only genuine delegation in the plugin is where a skill launches a subagent with the `Agent` tool, namely `feature-plan`'s planning core, `feature-implement`'s stage units, and the eval subagents. This distinction matters in practice: a helper that ends its instructions with a bare "stop" reads to the model as *end the turn*, which strands the run mid-chain, so each helper's success path explicitly says to continue into the caller's next step.
 
 ## Single sources of truth
 
@@ -47,7 +49,11 @@ features/
     feature-design-v<N>-<description>.md
     feature-plan-v<N>-<description>.md
     feature-v<N>-tracker.html                 ← live progress page
+    mockups/                                  ← optional; written only by feature-mockup
+      mockup-v<N>-<name>.html                 ← one per mockup / named alternative
 ```
+
+The `mockups/` folder appears only when `/dev:feature-design` fired `feature-mockup` for this feature. Its pages are self-contained, offline and non-functional: reference artefacts, never wired into the application. Rejected alternatives are kept deliberately, as the record of what was considered, and the accepted one is marked `Accepted <date>` in its own banner and linked from both the design's §5 and the tracker's *Design* panel.
 
 The tracker is a single self-contained HTML page seeded from the plugin's template when the folder is created. Each skill substitutes its own tokens and flips its own step in the 4-step progress bar (`storm` → `design` → `plan` → `implement`); no skill ever touches another skill's section. The same template doubles as the bug tracker's Issues view.
 

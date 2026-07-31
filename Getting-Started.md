@@ -50,6 +50,8 @@ A typical session:
 
 Each skill offers to chain into the next when it finishes, so after step 1 you can mostly just say yes. Each step can also be run standalone with an explicit version, e.g. `/dev:feature-design v3`.
 
+One thing to expect in step 2: if the feature has a user-visible surface whose look isn't settled yet, the design skill mocks it up before writing the design and asks what you think. A brand-new surface gets one overall view; a change to an existing surface gets a few named alternatives to choose between. You iterate until you're happy, and the direction you pick goes into the design. It skips this when there's nothing visual to decide: no user-visible surface, a mechanical change like one more field on a form, or you already supplied a screenshot, a design link or a precise enough description (in which case your own artefact is what the design cites).
+
 ## See what's in flight
 
 ```
@@ -70,9 +72,11 @@ features/
     feature-design-v<N>-<description>.md
     feature-plan-v<N>-<description>.md
     feature-v<N>-tracker.html                 ← live progress page
+    mockups/                                  ← only when the design step mocked up a UI
+      mockup-v<N>-<name>.html                 ← one per mockup / named alternative
 ```
 
-Open `feature-v<N>-tracker.html` in a browser for a live view of the feature: a summary panel per stage and a 4-step progress bar that each skill updates as it completes.
+Open `feature-v<N>-tracker.html` in a browser for a live view of the feature: a summary panel per stage and a 4-step progress bar that each skill updates as it completes. Mockup pages open straight from the filesystem too (they're self-contained and need no server), and the accepted one is linked from the tracker's *Design* panel.
 
 Bug reports (see [Bug Workflow](Bug-Workflow)) live under `bugs/` in the target repo. The per-skill lessons logs and eval logs live under `~/.claude/` (see [Evals and Lessons](Evals-and-Lessons)); that location is fixed even if you run Claude Code with a different profile via `CLAUDE_CONFIG_DIR`.
 

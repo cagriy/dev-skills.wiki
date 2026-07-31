@@ -8,6 +8,8 @@ Rules the skills enforce and that you'll notice as a user.
 - **Integer versions only.** `v1`, `v2`, … `v10`, never `v1.0` or `v1.2`. Versions compare numerically, so `v10` > `v9`.
 - **No minor revisions of stage files.** To revise a stage, re-run it on a new feature version (the default), or pass an explicit `version=<N>` to overwrite; the skill asks before overwriting.
 - **The tracker** (`feature-v<N>-tracker.html`) is a single self-contained HTML page summarising each stage, with a 4-step progress bar (`storm` → `design` → `plan` → `implement`). Each skill fills only its own section and flips only its own progress step; a step is either grey (not done) or green (done).
+- **Mockups live with their feature**, under `features/feature-v<N>-<desc>/mockups/`, and only `feature-mockup` writes there. They are self-contained, offline, non-functional reference pages: never application code, never wired into the project, never placed in its template or asset tree. Rejected alternatives are kept, not deleted, since they are the record of what was considered.
+- **A mockup is only produced when there's a visual decision to take.** No user-visible surface, a mechanical delta, an appearance you already specified (screenshot, design link, precise description), or your explicit decline all skip it, and whichever reason applied is recorded in the design, so a missing mockup is never silent.
 - **`docs/` is legacy** for any project that used earlier versions of this plugin; the skills may read it for grounding context but never write to it.
 
 ## Bugs

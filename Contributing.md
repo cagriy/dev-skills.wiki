@@ -26,7 +26,7 @@ The static checks keep the skill files consistent with each other; for example, 
 
 The intended path for improving a skill is the lessons loop: skills capture improvement observations as they run, and `/dev:lessons-learn <slug>` applies the accumulated high-signal ones; that keeps changes traceable to real runs. Direct manual edits are fine for wording fixes, broken cross-references between skills, or structural changes the lessons system can't drive.
 
-When editing one of the four feature skills, scan the other three for mirrored sections (the resolver invocation, the chain-in checks, the tracker update step, the lessons-capture call) and keep them aligned. When editing a template, check every skill that substitutes tokens into it.
+When editing one of the four feature skills, scan the other three for mirrored sections (the resolver invocation, the chain-in checks, the tracker update step, the lessons-capture call) and keep them aligned. When editing a template, check every skill that substitutes tokens into it. `feature-design` Step 5 and `feature-mockup` are a two-sided contract of their own: the input slots, the result-block keys, the named skip conditions and the inline do-not-end-your-turn guard must match on both sides, and the static tests fail on drift in either direction.
 
 After skills change, regenerate the architecture diagram:
 
