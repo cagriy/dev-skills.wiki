@@ -31,7 +31,8 @@ Everything stays on the local filesystem: nothing is committed, pushed, or sent 
 Diagnoses, fixes, and closes **one** open bug per run.
 
 - **Selection:** the bug number from `$ARGUMENTS`, or the lowest-numbered open bug when none is given. If there are no open bugs it stops and hands you over to `/dev:bug-submit`.
-- **Root-cause gate:** it grounds in the codebase and the last feature, clarifies the report with you, and must establish a **fact-based root cause before touching any code**; no guess-and-patch.
+- **Root-cause gate:** it grounds in the codebase and the last feature, clarifies the report with you, and must establish a **fact-based root cause before touching any code**; no guess-and-patch. Where the report is really asking "is this broken or is it meant to work this way?", it goes to whatever documents intent for that area, so a works-as-intended close is backed by evidence rather than opinion.
+- **Won't re-ask what you just approved:** if you already told it to fix this specific bug earlier in the conversation, it notes that instead of repeating the opt-in question. The fix approval later on still happens — that one comes after the root cause is known, so nothing said beforehand can stand in for it.
 - **TDD:** the fix is implemented test-first: a failing regression test, then the fix, then green. When it can't verify automatically (UI behaviour etc.) it asks you to verify, and loops back to diagnosis if the bug isn't actually fixed.
 - **Closing:** on confirmed resolution it appends a `## Resolution` section (including lessons learned) to the report, moves the folder to `bugs/archive/`, regenerates the tracker, and makes **one commit on the current branch**. It never pushes; run `/push` when ready.
 
