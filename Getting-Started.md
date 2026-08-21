@@ -76,7 +76,7 @@ features/
       mockup-v<N>-<name>.html                 ← one per mockup / named alternative
 ```
 
-Open `feature-v<N>-tracker.html` in a browser for a live view of the feature: a summary panel per stage and a 4-step progress bar that each skill updates as it completes. Mockup pages open straight from the filesystem too (they're self-contained and need no server), and the accepted one is linked from the tracker's *Design* panel.
+Open `feature-v<N>-tracker.html` in a browser for a live view of the feature: a summary panel per stage and a 4-step progress bar that each skill updates as it completes. Mockup pages are published as artifacts during the design step, so you review them by clicking a link in the conversation; they also open straight from the filesystem (they're self-contained and need no server), and the accepted one is linked from the tracker's *Design* panel by both artifact URL and relative path.
 
 Bug reports (see [Bug Workflow](Bug-Workflow)) live under `bugs/` in the target repo. The per-skill lessons logs and eval logs live under `~/.claude/` (see [Evals and Lessons](Evals-and-Lessons)); that location is fixed even if you run Claude Code with a different profile via `CLAUDE_CONFIG_DIR`.
 
