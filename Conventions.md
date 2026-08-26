@@ -31,6 +31,14 @@ Rules the skills enforce and that you'll notice as a user.
 - **Proactively-invoked skills confirm first.** When a skill fires from a normal prompt rather than its slash command, it asks once before doing anything, strictly enforced for the skills that write code or commit.
 - **Skills are language-agnostic.** They detect each project's tooling (`TEST` / `LINT` / `FORMAT_CHECK` / `TYPE_CHECK` / `BUILD`) rather than assuming an ecosystem, and `/dev:lessons-learn` filters out language-specific improvement suggestions.
 
+## Customisations
+
+- **One file per skill**, `<slug>.extras`, in the plugin's own data directory — recorded with `/dev:skill-customize <slug>` and read by that skill at the start of its next run. Nothing under your project changes, and no `SKILL.md` is edited: the skill stays exactly as shipped and your preferences layer on top.
+- **They refine a skill, never override one.** An instruction that collides with a skill's non-negotiable constraints, relaxes a safety rule, or disables a load-bearing step is refused when you make it, with the constraint named — and ignored by the skill if the file was hand-edited afterwards. What you *can* change: defaults, counts, thresholds, tone, formats, which optional behaviours fire, and what a skill decides for itself instead of asking.
+- **Not every skill reads its file yet.** The four chain skills and `feature-mockup` do; the rest opt in one at a time. `/dev:skill-customize` says which case you're in, so a rule that's recorded but not yet active is never mistaken for a live one.
+- **Customisations reach subagents.** `/dev:feature-plan` writes its plan in a subagent and `/dev:feature-implement` delegates stage chunks to them; both pass your customisations down verbatim, so a rule like "cut smaller stages" applies to the agent doing the work rather than stopping at the main conversation.
+- **Asking to see the file shows it verbatim** — exactly what's on disk, never summarised or reworded.
+
 ## Run usage
 
 - **Every chain run reports what it cost**, as a `Run usage` table at the end of the run and a matching panel in the feature tracker. Elapsed time is wall clock; *run time* excludes the stretches where the skill was waiting on you, so it reflects work rather than your coffee break.

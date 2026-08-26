@@ -32,6 +32,18 @@ Each feature-* skill starts by delegating to `feature-resolve` (folder, version,
 
 `set-herdr-label` is the odd one out: it carries no artefact and produces no output. Each of the four feature skills calls it twice — in Step 1 to label the herdr pane with its own name, and again at its final step to clear the label — so a workspace of parallel agents shows which stage of the chain each pane is running. The placements are deliberate on both ends. The set sits in Step 1 rather than Step 0, because Step 0 is the confirmation gate and a label applied before it would outlive a run the user declined. The clear sits *before* the final step's offer rather than after it, because on the chain-in branch the skill hands over through the `Skill` tool and never comes back — a trailing clear would simply never run. Every early exit clears as well (`feature-plan`'s `BLOCKED:` relay, `feature-implement`'s red-baseline halt and its stop conditions), so a stopped run never leaves a pane advertising work that is no longer happening. The label belongs to the main agent throughout: the planning and stage subagents never touch it.
 
+## Customisations
+
+`/dev:skill-customize <slug>` records a durable house rule for one skill in `${CLAUDE_PLUGIN_DATA}/<slug>.extras` — a plain markdown bullet list that skill reads at the start of its next run. It is the behaviour counterpart to `/dev:lessons-learn`: that one edits a skill's *text* after reviewing its lessons log, this one leaves the skill exactly as shipped and layers your preferences on top. Neither touches the other's files.
+
+Two rules make it safe to leave lying around. First, **a customisation refines a skill and never overrides one**: an instruction that collides with the target's non-negotiable constraints, relaxes a safety rule, or disables a load-bearing step is refused when you make it, and ignored by the reader if the file was hand-edited afterwards. Second, **`${CLAUDE_PLUGIN_DATA}` is resolved, not read** — it is a plugin-config substitution token that Claude Code expands inside hook, MCP and LSP command strings, and it is *not* an exported environment variable, so a skill that simply read it from its shell would silently write to the wrong place. Every consumer carries the same four-rule resolution block, mirrored verbatim and checked by the test suite, because the writer and every reader have to agree on which file is the customisation.
+
+Five skills read their extras file today: the four chain skills and `feature-mockup`. The chain skills load in **Step 1**, beside the herdr label and the usage window and deliberately *after* their Step 0 confirmation gate — a run you declined must not have applied a customisation first. `feature-mockup` loads as its **Step 0**, because it has no gate of its own (its caller already asked).
+
+`/dev:feature-plan` and `/dev:feature-implement` hand their real work to subagents, so the main agent loads the file once and passes the bullets down in each subagent's brief, verbatim. A subagent never resolves the data directory itself — it starts with a fresh context and no reliable anchor to resolve from, and two agents resolving independently is how one stage unit ends up working to different rules than the next. The file belongs to the main agent for the whole run, exactly as the herdr label and the usage window do.
+
+Loading is silent when there is nothing recorded, which is the common case.
+
 ## Single sources of truth
 
 Four pieces of logic are deliberately extracted so the callers can't drift:
@@ -82,4 +94,9 @@ scripts/usage_report.py          transcript parsing + usage arithmetic behind th
 hooks/hooks.json                 hook registration (SessionStart + UserPromptSubmit)
 hooks/remote-check.sh            the remote-readiness warning script, the only executable code here
 tests/                           static cross-file consistency checks + optional LLM judge tests
+```
+
+Two directories outside the repo hold per-user state: `<config-dir>/dev-skills/` (the lessons logs and the usage log) and `<config-dir>/plugins/data/dev-skills-<marketplace>/` (the `.extras` customisation files, one per skill).
+
+```
 ```
