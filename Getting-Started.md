@@ -40,7 +40,7 @@ A typical session:
 # 3. Stage it as a TDD plan
 /dev:feature-plan
 
-# 4. Build it, one stage at a time
+# 4. Build it, stage by stage (independent stages concurrently)
 /dev:feature-implement
 
 # 5. Score the result (also offered automatically at the end of step 4)
@@ -74,6 +74,8 @@ features/
     feature-v<N>-tracker.html                 ← live progress page
     mockups/                                  ← only when the design step mocked up a UI
       mockup-v<N>-<name>.html                 ← one per mockup / named alternative
+    briefs/                                   ← only when the feature spans more than one repo
+      brief-v<N>-<project-slug>.md            ← one per other project, to hand across yourself
 ```
 
 Open `feature-v<N>-tracker.html` in a browser for a live view of the feature: a summary panel per stage and a 4-step progress bar that each skill updates as it completes. Mockup pages are published as artifacts during the design step, so you review them by clicking a link in the conversation; they also open straight from the filesystem (they're self-contained and need no server), and the accepted one is linked from the tracker's *Design* panel by both artifact URL and relative path.
