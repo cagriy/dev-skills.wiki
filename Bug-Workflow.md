@@ -40,7 +40,7 @@ Diagnoses, fixes, and closes **one** open bug per run.
 
 ## The tracker
 
-Both skills delegate rendering to the internal `bug-tracker-render` skill, which regenerates `bugs/bugs-tracker.html` wholesale from the filesystem on every call: one expandable card per bug, with relative-path screenshots, and open/closed counts computed at load. It holds no state, so it works the same whether it's creating the tracker for the first time or updating it.
+Both skills delegate rendering to the internal `bug-tracker-render` skill, which runs the plugin's `scripts/render_bug_tracker.py`. The script regenerates `bugs/bugs-tracker.html` wholesale from the filesystem on every call: one expandable card per bug, with relative-path screenshots, and open/closed counts computed at load. It holds no state, so it works the same whether it's creating the tracker for the first time or updating it, and any problem degrades to a one-line skip note rather than failing the calling skill.
 
 ## Relationship to the feature chain
 
