@@ -16,6 +16,8 @@
          │                      │  (Step 5, every feature with a UI; writes DESIGN.md)
          │                      ├─ feature-mockup      │                        │
          │                      │  (Step 5, only when there's a UI decision left)
+         │                      │                      │                        ├─ design-language-update
+         │                      │                      │                        │  (Step 8, finished features; marks pending decisions active)
          │                      │                      │                        ├──→ offers /dev:evals-code-run
          ├──────────────────────┴──────────────────────┴────────────────────────┤    + /dev:evals-e2e-run
          │     each one resolves its feature folder & writes                    │
@@ -78,8 +80,9 @@ Seven pieces of logic are deliberately extracted so the callers can't drift:
 - **The reflection protocol** lives in `lessons-capture` alone. It appends to the per-skill log and never edits any `SKILL.md`.
 - **Bug-tracker rendering** lives in `scripts/render_bug_tracker.py` alone; the `bug-tracker-render` skill is a thin runner over it. It re-derives everything from the filesystem on every call and holds no state.
 - **The mockup feedback bar** lives in `templates/mockup-feedback.html` and is injected only by `scripts/mockup_feedback.py`, which validates the set and rewrites exactly one page per call. The decision line the bar sends (`Mockup feedback · <set> · <action> <option>`) is the grammar `feature-mockup` parses, and the test suite pins it across all three.
-- **The project's design language** lives in `DESIGN.md`, and only `design-language-update` writes it — every write going through `scripts/design_language.py`, which validates the managed region, refuses a write when the file changed since it was read, and leaves every byte outside the region untouched. `feature-mockup`, `feature-plan` and `feature-implement` only read it; `feature-design` only calls the writer. The same script renders the specimen page from `templates/design-specimen.html`.
-- **Transcript parsing, usage arithmetic and pricing** live in `scripts/usage_report.py` alone — one of the plugin's four stdlib-only scripts. The `usage-report` skill is a thin runner over it: it parses its argument string, locates the script, runs it and relays its output. Every figure, the transcript schema, the dated price table, the cycle report and the tracker writes stay in the script, so a change to Claude Code's transcript format or to a price is a one-file fix rather than four skill edits, and the arithmetic is unit-tested by the repo's own pytest suite instead of being re-derived by a model each run. The cycle report is built from the usage log, not the tracker, because the tracker keeps only each stage's latest run.
+- **The project's design language** lives in `DESIGN.md`, and only `design-language-update` writes it — every write going through `scripts/design_language.py`, which validates the managed region, refuses a write when the file changed since it was read, and leaves every byte outside the region untouched. `feature-mockup` and `feature-plan` only read it; `feature-design` and `feature-implement` only call the writer — `feature-implement` once, when a feature is finished, to mark that feature's pending decisions active. The same script renders the specimen page from `templates/design-specimen.html`.
+- **Run progress** lives in `scripts/run_progress.py` alone. The four chain skills and `/dev:bug-fix` call it at each milestone — `/dev:feature-implement` and its stage subagents per plan stage, the others per procedure step, from a step list with per-step estimates the script holds; the script owns the progress file's shape and derives every figure — percent, elapsed, time left, ETA — so no model ever computes one. There is one progress file for every run, in every repo and session; each call names its run by the id `init` printed, so concurrent sessions never write each other's records. Writes are locked and atomic, because several sessions, parallel subagents and running job wrappers can write at the same moment.
+- **Transcript parsing, usage arithmetic and pricing** live in `scripts/usage_report.py` alone — one of the plugin's five stdlib-only scripts. The `usage-report` skill is a thin runner over it: it parses its argument string, locates the script, runs it and relays its output. Every figure, the transcript schema, the dated price table, the cycle report and the tracker writes stay in the script, so a change to Claude Code's transcript format or to a price is a one-file fix rather than four skill edits, and the arithmetic is unit-tested by the repo's own pytest suite instead of being re-derived by a model each run. The cycle report is built from the usage log, not the tracker, because the tracker keeps only each stage's latest run.
 - **The session-control protocol** lives in `session-control` alone: reading the declarations, comparing the session, asking, holding, and the one tool call with its acknowledgement check. The chain skills only call it, through two mirrored paragraphs the test suite pins.
 
 ## Per-feature output structure
@@ -113,7 +116,7 @@ That progress bar is machine-readable as well as visual: the `data-stage` / `dat
 
 The plugin registers one hook script, `hooks/remote-check.sh`, on **SessionStart** and **UserPromptSubmit**. It fetches (throttled to once per 2 hours on prompts) and, if your branch is behind its upstream, prints a terminal warning and has Claude offer a `git pull --ff-only` on its next reply. It never pulls, never prompts, and never blocks; it's a no-op outside a git repo, without an upstream, or offline.
 
-This is the only shell code in the plugin. The rest of the executable code is four stdlib-only Python scripts under `scripts/`; everything else is markdown skill definitions and HTML templates.
+This is the only shell code in the plugin. The rest of the executable code is five stdlib-only Python scripts under `scripts/`; everything else is markdown skill definitions and HTML templates.
 
 ## Repository layout
 
@@ -131,6 +134,7 @@ scripts/usage_report.py          transcript parsing, usage arithmetic, pricing a
                                  behind the usage-report skill
 scripts/design_language.py       DESIGN.md region read/validate/splice + specimen rendering behind
                                  the design-language-update skill
+scripts/run_progress.py          one live progress file for every tracked run, long-job wrapper
 hooks/hooks.json                 hook registration (SessionStart + UserPromptSubmit)
 hooks/remote-check.sh            the remote-readiness warning script, the only shell code here
 tests/                           static cross-file consistency checks + optional LLM judge tests

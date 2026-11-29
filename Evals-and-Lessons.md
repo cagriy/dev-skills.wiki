@@ -49,6 +49,17 @@ Both logs are JSON arrays of flat entries with the same five fields: `repo_name`
 
 Each of the four feature skills and `/dev:bug-fix` ends by delegating to the internal `lessons-capture` skill, which appends one dated entry, either a single skill-improvement recommendation or "none this run", to `~/.claude/dev-skills/lessons/<skill-slug>.md`. Capture never edits any `SKILL.md`; the log just accumulates signal. (`/dev:bug-submit` deliberately skips this; it's a simple filing skill.)
 
+Once a skill's log holds **more than 50 lessons** — entries with a recommendation; "none this run" entries don't count — every run of that skill ends its summary with a reminder:
+
+```
+===============================================
+You've got more than 50 lessons captured.
+Run lessons-learn skill to incorporate them.
+===============================================
+```
+
+It is a message only: it asks nothing and changes nothing about the run. It stops once `/dev:lessons-learn <skill-name>` has archived the log.
+
 ### Apply (manual, periodic)
 
 Around every 15–20 features, run:
